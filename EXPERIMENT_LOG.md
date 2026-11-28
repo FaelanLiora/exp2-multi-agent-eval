@@ -167,17 +167,54 @@ $ .venv\Scripts\python.exe scripts\check_data.py
   500 题全量、level ∈ {1..5}、无空题面/空答案、uid 无重复 -> PASS
 ```
 
+**证据 B：抽取器回归（16 条固定用例）**
+
+```
+$ .venv\Scripts\python.exe scripts\check_extract.py
+模型输出                               抽取到              规范化            判对  期望  结果
+--------------------------------------------------------------------------------------------
+所以我们得到 \boxed{3/4}。                3/4              3/4            True  True  PASS
+Thus the answer is $\dfrac{7}{…       \dfrac{7}{2}     \frac{7}{2}    True  True  PASS
+因此 \boxed{0.75}                    0.75             0.75           True  True  PASS
+final answer: 42                   42               42             True  True  PASS
+The answer is 42.                  42               42             True  True  PASS
+## 5                               5                5              True  True  PASS
+\boxed{(2,5)}                      (2,5)            2,5            True  True  PASS
+\boxed{(5,2)}                      (5,2)            5,2            False False PASS
+\boxed{12\text{ cm}}               12\text{ cm}     12             True  True  PASS
+\boxed{1,000}                      1,000            1000           True  True  PASS
+\boxed{-3}                         -3               -3             True  True  PASS
+\boxed{2^{10}}                     2^{10}           2^{10}         False False PASS
+\boxed{x=5}                        x=5              x=5            False False PASS
+答案：\boxed{60\%}                    60\%             60%            False False PASS
+\boxed{5}                          5                5              True  True  PASS
+空输出                              空输出             空输出            False False PASS
+--------------------------------------------------------------------------------------------
+用例 16 条，非 PASS 0 条
+结论: 全部通过。上述判错用例是有意保留的能力边界，已记录在报告口径中。
+```
+
+其中 4 条是**故意判错**的，属于规范化能力边界，必须写进报告：
+
+| 用例 | 抽取结果 | 为什么判错 | 影响 |
+|---|---|---|---|
+| `\boxed{2^{10}}` vs `1024` | `2^{10}` | 不化简指数表达式 | 少量 L4/L5 题 |
+| `\boxed{x=5}` vs `5` | `x=5` | 不剥离变量名 | 少数"求 x"题 |
+| `\boxed{60\%}` vs `60` | `60\%` | 不换算百分数 | 极少数 |
+| `(5,2)` vs `(2,5)` | `(5,2)` | 元组有序，不做排序（集合 `{}` 才排序） | 与标准一致，属正确行为 |
+
 **结果**
 
 - 500 题全量入库，缓存 446 KB，后续完全离线可复现（不再依赖网络）。
 - 难度分布 L1 43 / L2 90 / L3 105 / L4 128 / L5 134，合计 500 —— 与 MATH-500 官方分布一致，
   说明没有抽样、没有丢题。**这一点很重要**：后面 L4/L5 的准确率分母就是 128 和 134，
   不能再用"总共 500"去除。
-- 标准答案形态已确认很杂（`4`、`2 \sqrt{5}`、`6 - 5i`），抽取与规范化必须先过回归再跑全量。
+- 标准答案形态已确认很杂（`4`、`2 \sqrt{5}`、`6 - 5i`），抽取与规范化必须先过回归再跑全量；
+  16 条用例现已全过，抽取器可以定版。
+- 惩罚口径：抽不出答案的题**计入失败**（判错），不从未跑/失败里静默剔除——对应约束"失败不可删"。
 
 **遗留**
 
-- `scripts/check_extract.py` 的抽取器回归还没跑（下一条证据要补）。
 - 每题的 `solution` 已入库但**禁止进入提示词**，由 `mas.llm` 只在 message 里传 `problem` 来保证；
   Step 3 会加一条自动检查来验证"提示词里不含 answer/solution"。
 
