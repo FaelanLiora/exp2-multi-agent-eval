@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from mas.config import CONFIG  # noqa: E402
 
-REQUIRED = ["openai", "datasets", "pandas", "tqdm", "pyyaml", "tenacity", "matplotlib"]
+CORE = ["openai", "pyyaml", "tenacity", "tqdm"]
+OPTIONAL = ["pandas", "matplotlib"]  # 只有出图表时需要
 
 
 def line(title: str) -> None:
@@ -36,12 +37,17 @@ def main() -> int:
     print(f"project root: {ROOT}")
 
     line("依赖版本")
-    for name in REQUIRED:
+    for name in CORE:
         try:
             print(f"{name:<12}: {metadata.version(name)}")
         except metadata.PackageNotFoundError:
             print(f"{name:<12}: MISSING")
-            problems.append(f"缺少依赖 {name}")
+            problems.append(f"缺少核心依赖 {name}（pip install -r requirements.txt）")
+    for name in OPTIONAL:
+        try:
+            print(f"{name:<12}: {metadata.version(name)}  (可选)")
+        except metadata.PackageNotFoundError:
+            print(f"{name:<12}: 未安装  (可选，出图时才需要)")
 
     line("冻结参数（configs/*.yaml）")
     cfg = CONFIG
@@ -89,14 +95,14 @@ def main() -> int:
         problems.append("还没有 git 仓库")
 
     line("数据集缓存")
-    raw = ROOT / "data" / "raw"
-    if raw.exists():
-        files = sorted(p.name for p in raw.rglob("*") if p.is_file())
-        print(f"data/raw    : {len(files)} 个文件")
-        for name in files[:5]:
-            print(f"  - {name}")
+    raw_file = ROOT / "data" / "raw" / "math500.jsonl"
+    if raw_file.exists():
+        rows = [ln for ln in raw_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        print(f"data/raw    : math500.jsonl，{len(rows)} 行")
+        if len(rows) == 500:
+            print("             500 题全量 -> OK")
     else:
-        print("data/raw    : 尚未下载（Step 1 处理）")
+        print("data/raw    : 尚未下载（跑 scripts/check_data.py 或 mas.data.load()）")
 
     line("结论")
     if problems:

@@ -11,7 +11,9 @@
 | # | 日期 | 步骤 | 状态 |
 |---|---|---|---|
 | 000 | 2026-11-28 | 立项：任务口径与硬性约束确认 | ✅ |
-| 001 | 2026-11-28 | Step 0：仓库骨架、冻结参数、环境自检 | 🔄 |
+| 001 | 2026-11-28 | Step 0：环境、仓库与首次推送 | ✅ |
+| 002 | 2026-11-28 | Step 1：MATH-500 全量入库（500 题） | ✅ |
+| 003 | 2026-11-28 | Step 2：模型连通性与 token 记账 | 🔄 |
 
 ---
 
@@ -49,12 +51,12 @@ token 分项 / 失败不可删），写入 `README.md`。
 
 **遗留**
 
-- 阿里云百炼 API Key 还未配置（Step 0 内解决）。
-- GitHub 远端仓库地址待定。
+- 阿里云百炼 API Key 还未配置（001 内解决）。
+- GitHub 远端仓库地址待定（001 内解决）。
 
 ---
 
-## 001 · 2026-11-28 · Step 0：仓库骨架、冻结参数、环境自检
+## 001 · 2026-11-28 · Step 0：环境、仓库与首次推送
 
 **做了什么**
 
@@ -62,16 +64,121 @@ token 分项 / 失败不可删），写入 `README.md`。
    `data/raw/`（数据集缓存，不入库）、`runs/`（trace 与 token 台账，不入库）。
 2. 把所有影响结果的数字集中到 `configs/exp_v1.yaml`，代码不留魔数——"六种方法共用一套设置"由此可核验。
 3. 写 `scripts/check_env.py`，一次性打印解释器、依赖版本、冻结参数、密钥状态、Git 状态、数据缓存状态。
-4. `git init` + 首次提交。
+4. 在 `C:\Users\1\Desktop\人工智能实验二` 初始化仓库并推送到
+   `https://github.com/FaelanLiora/exp2-multi-agent-eval`（提交 `1310b78`，14 个文件）。
 
 **证据**
 
-<!-- ENV_OUTPUT -->
+```
+=== 运行环境 ==========================================
+python      : 3.12.5  (C:\Users\1\Desktop\人工智能实验二\.venv\Scripts\python.exe)
+platform    : Windows-11-10.0.26200-SP0
+project root: C:\Users\1\Desktop\人工智能实验二
+
+=== 依赖版本 ==========================================
+openai      : 3.60.0
+pyyaml      : 6.0.4
+tenacity    : 9.2.1
+tqdm        : 4.70.1
+pandas      : 未安装  (可选，出图时才需要)
+matplotlib  : 未安装  (可选，出图时才需要)
+
+=== 冻结参数（configs/*.yaml） ==========================
+exp_name        : exp_v1
+model           : qwen3.7-flash
+base_url        : https://w6-og6uue5e99dbbtq4.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+enable_thinking : False
+temperature     : 0.6
+top_p           : 0.95
+max_tokens      : 2048
+seed            : 42
+dataset         : HuggingFaceH4/MATH-500 [test]
+sc/refine/mad   : 5 次 / 3 轮 / 3 智能体 × 4 轮
+concurrency     : 4
+
+=== Git ===========================================
+repo        : 已初始化（branch=main, commits=1）
+remote      : origin  https://github.com/FaelanLiora/exp2-multi-agent-eval.git
+```
+
+**过程中踩到的两个坑（都会影响后面能不能跑）**
+
+1. **pip 卡死**：最初 `requirements.txt` 里有 `datasets`，它连带 pyarrow（几十 MB）一起装，
+   在镜像上长时间停在 `Collecting` 之后不动，第二次重试同样卡住。
+   处理：**砍掉 `datasets` 依赖**——MATH-500 仓库里有现成的 `test.jsonl`，用标准库 `urllib`
+   取 446 KB 落盘即可，`src/mas/data.py` 改为零第三方依赖，`requirements.txt` 只剩 4 个小包。
+2. **Base URL 不是公开端点**：百炼"API 快捷接入"给的是专属 MaaS 地址
+   `w6-og6uue5e99dbbtq4.cn-beijing.maas.aliyuncs.com`，不是 `dashscope.aliyuncs.com`。
+   若照文档写默认地址会直接 404，已写进 `configs/exp_v1.yaml` 并在注释里标明来源。
 
 **结果**
 
-_（待填）_
+环境可用：Python 3.12.5 + 4 个核心依赖全部就位；仓库已推送，远端与本地一致。
+`pandas` / `matplotlib` 标记为可选，只在 Step 5 出图时再装，不影响跑实验。
 
 **遗留**
 
-_（待填）_
+- API Key 尚未写入 `.env`。
+- 抽取器固定用例（`scripts/check_extract.py`）还没跑。
+
+---
+
+## 002 · 2026-11-28 · Step 1：MATH-500 全量入库（500 题）
+
+**做了什么**
+
+`src/mas/data.py` 下载 `HuggingFaceH4/MATH-500` 的 `test.jsonl`（优先 hf-mirror，官方源兜底，
+再兜底 datasets-server 分页接口），落盘为 `data/raw/math500.jsonl`，并做口径检查：
+题数、level 合法性、空题面、空答案、uid 重复。
+
+**证据**
+
+```
+$ .venv\Scripts\python.exe scripts\check_data.py
+[data] 来源 https://hf-mirror.com/datasets/HuggingFaceH4/MATH-500/resolve/main/test.jsonl，500 行
+缓存文件: C:\Users\1\Desktop\人工智能实验二\data\raw\math500.jsonl
+
+总题数: 500
+难度分布（数据自带 level）:
+  L1:  43 题
+  L2:  90 题
+  L3: 105 题
+  L4: 128 题
+  L5: 134 题
+
+学科数: 7，前 8:
+  Algebra                  124
+  Intermediate Algebra      97
+  Prealgebra                82
+  Number Theory             62
+  Precalculus               56
+  Geometry                  41
+  Counting & Probability    38
+
+样例（只展示题面开头与标准答案，solution 不打印）:
+  [test/algebra/1004.jsonl L1] If $2^8=4^x$, what is the value of $x$? ...
+      answer = 4
+  [test/intermediate_algebra/1797.jsonl L4] The asymptotes of a hyperbola are $y = 2x - 3$ and $y = 17 - 2x$. Also, the hyperbola pass ...
+      answer = 2 \sqrt{5}
+  [test/precalculus/990.jsonl L5] Let $z = 2 + \sqrt{2} - (3 + 3 \sqrt{2})i$, and let $c = 2 - 3i$. Let $w$ be the result ...
+      answer = 6 - 5i
+
+口径检查:
+  500 题全量、level ∈ {1..5}、无空题面/空答案、uid 无重复 -> PASS
+```
+
+**结果**
+
+- 500 题全量入库，缓存 446 KB，后续完全离线可复现（不再依赖网络）。
+- 难度分布 L1 43 / L2 90 / L3 105 / L4 128 / L5 134，合计 500 —— 与 MATH-500 官方分布一致，
+  说明没有抽样、没有丢题。**这一点很重要**：后面 L4/L5 的准确率分母就是 128 和 134，
+  不能再用"总共 500"去除。
+- 标准答案形态已确认很杂（`4`、`2 \sqrt{5}`、`6 - 5i`），抽取与规范化必须先过回归再跑全量。
+
+**遗留**
+
+- `scripts/check_extract.py` 的抽取器回归还没跑（下一条证据要补）。
+- 每题的 `solution` 已入库但**禁止进入提示词**，由 `mas.llm` 只在 message 里传 `problem` 来保证；
+  Step 3 会加一条自动检查来验证"提示词里不含 answer/solution"。
+
+---
