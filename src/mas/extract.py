@@ -1,4 +1,4 @@
-"""答案抽取与规范化：六种方法共用同一个函数（这是硬约束之一）。
+r"""答案抽取与规范化：六种方法共用同一个函数（这是硬约束之一）。
 
 设计原则
 1. 抽取只做"从模型输出里找出它宣称的最终答案"，不判断对错。
@@ -51,6 +51,19 @@ def _last_boxed(text: str) -> str | None:
     return None
 
 
+_TRAILING = " \t\r\n.,;:。，；：$"
+
+
+def _clean(candidate: str) -> str:
+    """去掉句尾标点与包裹的 $，但不动真正属于答案的符号。"""
+    text = candidate.strip().strip("$").strip()
+    # "42." -> "42"；"3.5" 不受影响，因为只有一个点且不在末尾
+    while text and text[-1] in _TRAILING:
+        text = text[:-1].rstrip()
+    # 去掉包裹的 "$x$" 之后可能还剩一个前导 $
+    return text.lstrip("$").strip()
+
+
 def extract_answer(text: str) -> str | None:
     """按优先级抽取：\\boxed → 'answer is/:' → 末行 \\#。抽不出返回 None。"""
     if not text or not text.strip():
@@ -65,17 +78,17 @@ def extract_answer(text: str) -> str | None:
         candidate = hits[-1].strip()
         # 截到句末或换行，避免把解释一起吞进去
         candidate = re.split(r"(?<=[.!?。])\s|\n", candidate)[0]
-        candidate = candidate.strip().strip("$").strip()
+        candidate = _clean(candidate)
         if candidate:
             return candidate
 
     for line in reversed([ln for ln in text.splitlines() if ln.strip()]):
         m = _HASH_LINE.match(line)
         if m:
-            return m.group(1).strip()
+            return _clean(m.group(1))
 
-    last = text.strip().splitlines()[-1].strip()
-    return last or None
+    last = text.strip().splitlines()[-1]
+    return _clean(last) or None
 
 
 # ------------------------------------------------------------ 规范化
