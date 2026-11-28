@@ -1,0 +1,30 @@
+# --- secrets ---
+.env
+.env.*
+# 但模板要入库，别人克隆下来才知道要填什么
+!.env.example
+
+# --- python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- 实验产物（可复现，不入库）---
+data/raw/
+runs/
+review/
+*.univer
+
+# --- pip / 打包中间产物 ---
+pip-*/
+build/
+dist/
+.pkgs/
+
+# --- 编辑器 / 系统 ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
