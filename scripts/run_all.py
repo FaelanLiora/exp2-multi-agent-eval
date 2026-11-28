@@ -49,9 +49,9 @@ def fmt_rate(value: float | None) -> str:
     return "—" if value is None else f"{value * 100:.1f}"
 
 
-def write_table(summaries: dict[str, dict], n_expected: int) -> Path:
-    """按 PPT 要求的八列格式落盘。"""
-    path = ROOT / "results" / "table_v1.md"
+def write_table(summaries: dict[str, dict], n_expected: int, tag: str) -> Path:
+    """按 PPT 要求的八列格式落盘；文件名带 tag，不同轮次互不覆盖。"""
+    path = ROOT / "results" / f"table_{tag}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
 
     lines = [
@@ -86,10 +86,11 @@ def write_table(summaries: dict[str, dict], n_expected: int) -> Path:
         "43 / 90 / 105 / 128 / 134（数据自带 level，不重划）。",
         "- 输入、输出为该列方法的**平均每题 token**（输入、输出分开累计再除以题数）；"
         "总 token = 输入 + 输出。",
+        "- 「截断」= 撞 `max_tokens` 上限的题数，截断的答案可能不完整，会被判错。",
         "- 失败题、空答案题计入分母并判错，未从结果中剔除。",
         "",
-        "| 方法 | 调用次数/题 | 失败 | 空答案 | 跑完时间(s) | run_id |",
-        "|---|---|---|---|---|---|",
+        "| 方法 | 调用次数/题 | 失败 | 空答案 | 截断 | 跑完时间(s) | run_id |",
+        "|---|---|---|---|---|---|---|",
     ]
     for method in ORDER:
         summary = summaries.get(method)
@@ -98,6 +99,7 @@ def write_table(summaries: dict[str, dict], n_expected: int) -> Path:
         lines.append(
             f"| {LABELS[method]} | {summary.get('avg_calls', 0):.2f} | "
             f"{summary.get('failures', 0)} | {summary.get('empty_pred', 0)} | "
+            f"{summary.get('truncated', 0)} | "
             f"{summary.get('elapsed_s', 0)} | `{summary.get('run_id', '')}` |"
         )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -122,10 +124,17 @@ def main() -> int:
     rows = data.load()
     if args.limit:
         rows = rows[: args.limit]
-    print(f"模型 {CONFIG.model}｜题数 {len(rows)}｜并发 {args.concurrency or CONFIG.concurrency}｜"
-          f"方法 {methods}")
-
+    tag = args.prefix.split("-", 1)[1] if "-" in args.prefix else args.prefix
+    summary_path = ROOT / "results" / f"summary_{tag}.json"
     summaries: dict[str, dict] = {}
+    if summary_path.exists():
+        # 分批跑时把之前方法的结果读回来，保证表格是累加的
+        summaries = json.loads(summary_path.read_text(encoding="utf-8"))
+        print(f"读入已有结果 {summary_path.name}：{sorted(summaries)}")
+
+    print(f"模型 {CONFIG.model}｜题数 {len(rows)}｜并发 {args.concurrency or CONFIG.concurrency}｜"
+          f"方法 {methods}｜tag {tag}")
+
     started_all = time.perf_counter()
     for method in methods:
         print(f"\n=== {LABELS[method]} ===")
@@ -137,10 +146,11 @@ def main() -> int:
             concurrency=args.concurrency,
         )
         summaries[method] = summary
-        path = write_table(summaries, len(rows))
+        path = write_table(summaries, len(rows), tag)
         print(f"  准确率 {summary['acc']*100:.1f}%｜平均输入 {summary['avg_prompt_tokens']:.0f}"
               f"｜平均输出 {summary['avg_completion_tokens']:.0f}"
               f"｜失败 {summary['failures']}｜空答案 {summary['empty_pred']}"
+              f"｜截断 {summary.get('truncated', 0)}"
               f"｜用时 {time.perf_counter()-started:.0f}s")
         print(f"  八列表已写入 {path}")
 
@@ -149,7 +159,7 @@ def main() -> int:
     )
     print(f"\n合计用时 {(time.perf_counter()-started_all)/60:.1f} 分钟，"
           f"合计约 {total_tokens:,.0f} token")
-    (ROOT / "results" / "summary_v1.json").write_text(
+    (summary_path).write_text(
         json.dumps(summaries, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     bad = [m for m, s in summaries.items() if s.get("failures")]

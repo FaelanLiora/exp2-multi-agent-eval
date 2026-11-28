@@ -191,6 +191,7 @@ def run(
         calls_fh.close()
 
     summary = summarize(trace_path, method)
+    summary.update(_truncation_stats(calls_path))
     summary.update(
         {
             "run_id": run_id,
@@ -202,6 +203,33 @@ def run(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return summary
+
+
+def _truncation_stats(calls_path: Path) -> dict[str, int]:
+    """统计撞 max_tokens 上限的调用数（按 uid 取最后一次调用）。
+
+    截断意味着答案很可能没写出来，会被判错——这个数字必须进日志和报告，
+    否则"某方法准确率低"可能只是被输出上限卡住了。
+    """
+    if not calls_path.exists():
+        return {"truncated": 0, "calls": 0}
+    last: dict[str, str] = {}
+    calls = 0
+    for line in calls_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        calls += 1
+        uid = str(record.get("uid") or "")
+        if uid:
+            last[uid] = record.get("finish_reason") or ""
+    return {
+        "truncated": sum(1 for reason in last.values() if reason == "length"),
+        "calls": calls,
+    }
 
 
 def summarize(trace_path: Path, method: str) -> dict[str, Any]:

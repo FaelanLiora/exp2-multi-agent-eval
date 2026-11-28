@@ -1,49 +1,96 @@
 {
-  "direct": {
-    "method": "direct",
+  "cot": {
+    "method": "cot",
     "n": 500,
-    "correct": 243,
-    "acc": 0.486,
+    "correct": 381,
+    "acc": 0.762,
     "by_level": {
       "1": {
         "n": 43,
-        "correct": 31,
-        "acc": 0.7209,
-        "avg_total_tokens": 102.3
+        "correct": 38,
+        "acc": 0.8837,
+        "avg_total_tokens": 636.6
       },
       "2": {
         "n": 90,
-        "correct": 55,
-        "acc": 0.6111,
-        "avg_total_tokens": 163.5
+        "correct": 82,
+        "acc": 0.9111,
+        "avg_total_tokens": 800.3
       },
       "3": {
         "n": 105,
-        "correct": 53,
-        "acc": 0.5048,
-        "avg_total_tokens": 261.6
+        "correct": 89,
+        "acc": 0.8476,
+        "avg_total_tokens": 1018.0
       },
       "4": {
         "n": 128,
-        "correct": 48,
-        "acc": 0.375,
-        "avg_total_tokens": 391.4
+        "correct": 98,
+        "acc": 0.7656,
+        "avg_total_tokens": 1263.6
       },
       "5": {
         "n": 134,
-        "correct": 56,
-        "acc": 0.4179,
-        "avg_total_tokens": 785.6
+        "correct": 74,
+        "acc": 0.5522,
+        "avg_total_tokens": 1636.6
       }
     },
-    "avg_prompt_tokens": 117.3,
-    "avg_completion_tokens": 286.6,
-    "avg_total_tokens": 403.9,
+    "avg_prompt_tokens": 113.3,
+    "avg_completion_tokens": 1061.4,
+    "avg_total_tokens": 1174.7,
     "avg_calls": 1.0,
     "failures": 0,
+    "empty_pred": 1,
+    "run_id": "full-exp_v1-cot",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v1-cot\\traces.jsonl",
+    "elapsed_s": 620.0
+  },
+  "sc": {
+    "method": "sc",
+    "n": 500,
+    "correct": 409,
+    "acc": 0.818,
+    "by_level": {
+      "1": {
+        "n": 43,
+        "correct": 39,
+        "acc": 0.907,
+        "avg_total_tokens": 3101.9
+      },
+      "2": {
+        "n": 90,
+        "correct": 84,
+        "acc": 0.9333,
+        "avg_total_tokens": 4031.0
+      },
+      "3": {
+        "n": 105,
+        "correct": 92,
+        "acc": 0.8762,
+        "avg_total_tokens": 5139.5
+      },
+      "4": {
+        "n": 128,
+        "correct": 107,
+        "acc": 0.8359,
+        "avg_total_tokens": 6262.6
+      },
+      "5": {
+        "n": 134,
+        "correct": 87,
+        "acc": 0.6493,
+        "avg_total_tokens": 7996.7
+      }
+    },
+    "avg_prompt_tokens": 566.5,
+    "avg_completion_tokens": 5251.5,
+    "avg_total_tokens": 5818.0,
+    "avg_calls": 5.0,
+    "failures": 0,
     "empty_pred": 0,
-    "run_id": "full-exp_v1-direct",
-    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v1-direct\\traces.jsonl",
-    "elapsed_s": 234.8
+    "run_id": "full-exp_v1-sc",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v1-sc\\traces.jsonl",
+    "elapsed_s": 3098.1
   }
 }

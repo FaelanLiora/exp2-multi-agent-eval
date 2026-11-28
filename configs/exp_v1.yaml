@@ -16,7 +16,11 @@ api_key_env: DASHSCOPE_API_KEY
 # 否则 5 次完全一样，SC 退化成 CoT。统一 0.6 / 0.95 并在报告写明。
 temperature: 0.6
 top_p: 0.95
-max_tokens: 2048
+# 2026-11-29 修订：2048 → 8192。
+# 原因：CoT 全量有 87/500 次调用、SC 有 393/2500 次调用撞到 2048 上限被截断，
+# 截断输出没有 \boxed，直接被判错，等于系统性惩罚"话多"的方法（MAD 会更严重）。
+# max_tokens 是上限不是目标：调高只影响被截断的那些调用，正常结束的不多花 token。
+max_tokens: 8192
 seed: 42
 enable_thinking: false
 
