@@ -1,0 +1,49 @@
+{
+  "direct": {
+    "method": "direct",
+    "n": 500,
+    "correct": 243,
+    "acc": 0.486,
+    "by_level": {
+      "1": {
+        "n": 43,
+        "correct": 31,
+        "acc": 0.7209,
+        "avg_total_tokens": 102.3
+      },
+      "2": {
+        "n": 90,
+        "correct": 55,
+        "acc": 0.6111,
+        "avg_total_tokens": 163.5
+      },
+      "3": {
+        "n": 105,
+        "correct": 53,
+        "acc": 0.5048,
+        "avg_total_tokens": 261.6
+      },
+      "4": {
+        "n": 128,
+        "correct": 48,
+        "acc": 0.375,
+        "avg_total_tokens": 391.4
+      },
+      "5": {
+        "n": 134,
+        "correct": 56,
+        "acc": 0.4179,
+        "avg_total_tokens": 785.6
+      }
+    },
+    "avg_prompt_tokens": 117.3,
+    "avg_completion_tokens": 286.6,
+    "avg_total_tokens": 403.9,
+    "avg_calls": 1.0,
+    "failures": 0,
+    "empty_pred": 0,
+    "run_id": "full-exp_v1-direct",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v1-direct\\traces.jsonl",
+    "elapsed_s": 234.8
+  }
+}
