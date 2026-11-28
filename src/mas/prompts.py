@@ -28,12 +28,10 @@ Problem:
 Proposed solution:
 {solution}
 
-Audit the proposed solution. You MUST name at least one concrete place that could
-plausibly be wrong: an arithmetic step, an unjustified assumption, or a mismatch
-between the last step and the boxed answer.
-
-Only if you genuinely cannot find any weakness, reply exactly: NO_ISSUE_FOUND
-Otherwise, describe the weakest point in at most three sentences, starting with "WEAKNESS:"."""
+Audit the proposed solution and name exactly ONE concrete place that is most likely to be
+wrong: an arithmetic step, an unjustified assumption, or a mismatch between the last step
+and the boxed answer. Start your reply with "WEAKNESS:" and keep it to at most three sentences.
+Even if the solution looks correct, still name the single step that is least justified."""
 
 REFINE = """Here is a math problem, a previous solution, and a critique of it.
 

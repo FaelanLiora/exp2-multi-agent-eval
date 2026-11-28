@@ -67,10 +67,15 @@ def self_consistency(client: LLMClient, problem: str, uid: str = "") -> MethodOu
 
 
 def self_refine(client: LLMClient, problem: str, uid: str = "") -> MethodOutput:
-    """最多 refine_rounds 轮：自审 → 按批评改写。
+    """固定 refine_rounds 轮：自审 → 按批评改写。
 
-    批评提示被要求"必须指出至少一处可能出错的地方"，因此**至少强制一轮改写**，
-    只有当批评明确回 NO_ISSUE_FOUND 才提前结束（否则方法会退化成 CoT + 双倍 token）。
+    两次改动的原因（冒烟实测）：
+      1. 最初让批评"若答案正确就回 The answer is correct"，结果 5 题全部第 1 轮停止，
+         方法退化成 CoT + 双倍 token；
+      2. 改成"必须找错，找不到才回 NO_ISSUE_FOUND"后，模型仍然滥用这个逃生门
+         （5 题里 4 题直接回 NO_ISSUE_FOUND），还是退化。
+    现在取消一切提前停止：批评必须点名一处最可能出错的步骤，然后固定改写满
+    refine_rounds（3）轮。这也符合"最多三轮"的规定（跑满即上限）。
     """
     text = client.chat_once(None, prompts.cot(problem), tag="refine", uid=uid, round=0)
     out = MethodOutput(final_text=text)
@@ -82,9 +87,6 @@ def self_refine(client: LLMClient, problem: str, uid: str = "") -> MethodOutput:
             None, prompts.critique(problem, text), tag="refine", uid=uid, round=round_index
         )
         out.note(f"第 {round_index} 轮 自我批评", critique, limit=600)
-        if "NO_ISSUE_FOUND" in critique.upper():
-            out.detail["early_stop"] = round_index
-            break
         text = client.chat_once(
             None,
             prompts.refine(problem, text, critique),

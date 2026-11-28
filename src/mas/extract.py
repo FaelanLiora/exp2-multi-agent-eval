@@ -115,14 +115,22 @@ _UNIT_TAIL = re.compile(
 
 _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 
+# "x=-2"、"x\in[-2,7]" 这类带变量前缀的答案：前缀不是答案的一部分，剥掉再比。
+# 只在剩余部分不再含 "=" 时才剥，避免把 "a=1,b=2" 这种成对答案剥坏。
+_LEADING_QUALIFIER = re.compile(r"^[a-zA-Z]\s*(?:=|\\in)\s*(?=.)")
+
 
 def normalize(answer: str | None) -> str:
-    """确定性规范化：去排版噪声 → 统一分数写法 → 去掉数值单位与千分位。"""
+    """确定性规范化：去排版噪声 → 剥变量前缀 → 去外层括号 → 去单位与千分位。"""
     if answer is None:
         return ""
     text = answer.strip()
     for pattern, repl in _SUBSTITUTIONS:
         text = re.sub(pattern, repl, text)
+
+    qualified = _LEADING_QUALIFIER.match(text)
+    if qualified and "=" not in text[qualified.end():]:
+        text = text[qualified.end():]
 
     while len(text) >= 2 and text[0] + text[-1] in {"()", "{}", "[]"}:
         text = text[1:-1]
