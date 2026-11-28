@@ -1,0 +1,36 @@
+# 实验二 · exp_v1 冻结参数
+# 改动任何一个数字都请新建 exp_v2.yaml，不要原地改——否则表里的六行不再可比。
+
+exp_name: exp_v1
+
+# ---- 模型与服务：六行结果必须来自同一个模型 ----
+model: qwen3.7-flash
+# 百炼"API 快捷接入"给过专属地址 w6-og6uue5e99dbbtq4.cn-beijing.maas.aliyuncs.com，
+# 实测返回 400 Workspace endpoint is invalid，同一个 Key 在公开兼容端点 200 正常。
+# Step 2 会再验证一次，若专属端点恢复可用再改回来。
+base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+api_key_env: DASHSCOPE_API_KEY
+
+# ---- 解码：六种方法共用 ----
+# temperature 不设 0：Self-Consistency 需要同一提示下多次采样有差异，
+# 否则 5 次完全一样，SC 退化成 CoT。统一 0.6 / 0.95 并在报告写明。
+temperature: 0.6
+top_p: 0.95
+max_tokens: 2048
+seed: 42
+enable_thinking: false
+
+# ---- 数据集 ----
+dataset: HuggingFaceH4/MATH-500
+split: test
+
+# ---- 各方法次数 ----
+sc_samples: 5          # Self-Consistency 采样次数
+refine_rounds: 3       # Self-Refine 最多轮数（至少强制改写一轮）
+mad_agents: 3          # MAD 智能体数
+mad_rounds: 4          # MAD 轮数（第 1 轮独立，之后互看）
+
+# ---- 运行控制 ----
+concurrency: 8         # 冒烟实测单次约 3.3s，并发 8 → 全量约 1 小时
+timeout_s: 180
+max_retries: 4
