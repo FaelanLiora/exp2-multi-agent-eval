@@ -69,23 +69,33 @@ def main() -> int:
     print("\n=== 2. 内容检查：500 题 × 12 个提示词模板 ===")
     leaks: list[str] = []
     checked = 0
+    inherent = 0
     for row in rows:
         solution_head = (row.get("solution") or "")[:40].strip()
         gold = (row.get("answer") or "").strip()
-        for label, text in build_prompts(row["problem"]).items():
+        problem = row["problem"]
+        for label, text in build_prompts(problem).items():
             checked += 1
-            if solution_head and solution_head in text:
-                leaks.append(f"{row['uid']} / {label}: 出现 solution 片段")
-            if len(gold) > 6 and gold in text:
-                leaks.append(f"{row['uid']} / {label}: 出现标准答案 {gold!r}")
+            # 先抠掉题面本身：有些题的答案就写在题干里
+            # （如 "What is \sqrt{53} in simplest radical form?" 的答案就是 \sqrt{53}），
+            # 那是题目自身的性质，不是我们把答案喂给了模型。
+            template = text.replace(problem, "")
+            if solution_head and solution_head in template:
+                leaks.append(f"{row['uid']} / {label}: 模板部分出现 solution 片段")
+            if len(gold) > 6 and gold in template:
+                leaks.append(f"{row['uid']} / {label}: 模板部分出现标准答案 {gold!r}")
+            elif len(gold) > 6 and gold in text:
+                inherent += 1
 
     print(f"  检查提示词 {checked} 条（500 题 × {checked // len(rows)} 个模板）")
+    if inherent:
+        print(f"  其中 {inherent} 处答案出现在**题面内部**（题目自带答案，非泄漏）")
     if leaks:
         print(f"  发现 {len(leaks)} 处泄漏，前 5 条：")
         for item in leaks[:5]:
             print(f"    {item}")
         return 1
-    print("  未发现 answer / solution 泄漏 -> PASS")
+    print("  模板部分未发现 answer / solution 泄漏 -> PASS")
 
     print("\n=== 3. 结论 ===")
     print("规则 04（答案隔离）在 500 题全量上成立：提示词只由 problem 构造，")

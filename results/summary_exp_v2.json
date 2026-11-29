@@ -145,5 +145,152 @@
     "run_id": "full-exp_v2-sc",
     "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v2-sc\\traces.jsonl",
     "elapsed_s": 4115.0
+  },
+  "refine": {
+    "method": "refine",
+    "n": 500,
+    "correct": 448,
+    "acc": 0.896,
+    "by_level": {
+      "1": {
+        "n": 43,
+        "correct": 38,
+        "acc": 0.8837,
+        "avg_total_tokens": 8955.1
+      },
+      "2": {
+        "n": 90,
+        "correct": 84,
+        "acc": 0.9333,
+        "avg_total_tokens": 11541.0
+      },
+      "3": {
+        "n": 105,
+        "correct": 96,
+        "acc": 0.9143,
+        "avg_total_tokens": 14631.4
+      },
+      "4": {
+        "n": 128,
+        "correct": 114,
+        "acc": 0.8906,
+        "avg_total_tokens": 18501.1
+      },
+      "5": {
+        "n": 134,
+        "correct": 116,
+        "acc": 0.8657,
+        "avg_total_tokens": 25293.4
+      }
+    },
+    "avg_prompt_tokens": 10516.2,
+    "avg_completion_tokens": 6918.8,
+    "avg_total_tokens": 17435.0,
+    "avg_calls": 7.0,
+    "failures": 0,
+    "empty_pred": 0,
+    "truncated": 0,
+    "calls": 3500,
+    "run_id": "full-exp_v2-refine",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v2-refine\\traces.jsonl",
+    "elapsed_s": 1895.3
+  },
+  "custom": {
+    "method": "custom",
+    "n": 500,
+    "correct": 454,
+    "acc": 0.908,
+    "by_level": {
+      "1": {
+        "n": 43,
+        "correct": 39,
+        "acc": 0.907,
+        "avg_total_tokens": 2550.7
+      },
+      "2": {
+        "n": 90,
+        "correct": 84,
+        "acc": 0.9333,
+        "avg_total_tokens": 2626.5
+      },
+      "3": {
+        "n": 105,
+        "correct": 96,
+        "acc": 0.9143,
+        "avg_total_tokens": 3402.7
+      },
+      "4": {
+        "n": 128,
+        "correct": 118,
+        "acc": 0.9219,
+        "avg_total_tokens": 4306.5
+      },
+      "5": {
+        "n": 134,
+        "correct": 117,
+        "acc": 0.8731,
+        "avg_total_tokens": 6448.2
+      }
+    },
+    "avg_prompt_tokens": 2197.6,
+    "avg_completion_tokens": 2039.7,
+    "avg_total_tokens": 4237.3,
+    "avg_calls": 3.02,
+    "failures": 0,
+    "empty_pred": 0,
+    "truncated": 0,
+    "calls": 1510,
+    "run_id": "full-exp_v2-custom",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v2-custom\\traces.jsonl",
+    "elapsed_s": 598.7
+  },
+  "mad": {
+    "method": "mad",
+    "n": 500,
+    "correct": 461,
+    "acc": 0.922,
+    "by_level": {
+      "1": {
+        "n": 43,
+        "correct": 40,
+        "acc": 0.9302,
+        "avg_total_tokens": 16070.6
+      },
+      "2": {
+        "n": 90,
+        "correct": 84,
+        "acc": 0.9333,
+        "avg_total_tokens": 19996.2
+      },
+      "3": {
+        "n": 105,
+        "correct": 97,
+        "acc": 0.9238,
+        "avg_total_tokens": 25711.3
+      },
+      "4": {
+        "n": 128,
+        "correct": 117,
+        "acc": 0.9141,
+        "avg_total_tokens": 32361.1
+      },
+      "5": {
+        "n": 134,
+        "correct": 123,
+        "acc": 0.9179,
+        "avg_total_tokens": 45674.9
+      }
+    },
+    "avg_prompt_tokens": 19705.1,
+    "avg_completion_tokens": 11200.9,
+    "avg_total_tokens": 30906.1,
+    "avg_calls": 12.0,
+    "failures": 0,
+    "empty_pred": 0,
+    "truncated": 0,
+    "calls": 6000,
+    "run_id": "full-exp_v2-mad",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v2-mad\\traces.jsonl",
+    "elapsed_s": 7297.0
   }
 }

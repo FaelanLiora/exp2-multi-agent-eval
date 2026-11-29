@@ -25,7 +25,9 @@ class MethodOutput:
     steps: list[dict[str, str]] = field(default_factory=list)
     detail: dict[str, Any] = field(default_factory=dict)
 
-    def note(self, role: str, content: str, limit: int = 1500) -> None:
+    def note(self, role: str, content: str, limit: int = 4000) -> None:
+        """保存步骤文本供事后分析；limit 要足够大，否则末尾的 \\boxed 会被截掉，
+        导致"从轨迹里还原初版答案"失败（本实验曾因此得到假的初版准确率）。"""
         text = content if len(content) <= limit else content[:limit] + " …(截断)"
         self.steps.append({"role": role, "content": text})
 
