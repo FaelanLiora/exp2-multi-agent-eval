@@ -55,7 +55,7 @@ def write_table(summaries: dict[str, dict], n_expected: int, tag: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     lines = [
-        "# 实验二结果表（exp_v1）",
+        f"# 实验二结果表（{tag}）",
         "",
         f"模型 `{CONFIG.model}`，MATH-500 全量 {n_expected} 题，"
         f"`temperature={CONFIG.temperature}`，`top_p={CONFIG.top_p}`，"
