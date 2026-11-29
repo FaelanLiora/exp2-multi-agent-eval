@@ -30,11 +30,14 @@ split: test
 
 # ---- 各方法次数 ----
 sc_samples: 5          # Self-Consistency 采样次数
-refine_rounds: 3       # Self-Refine 最多轮数（至少强制改写一轮）
-mad_agents: 3          # MAD 智能体数
-mad_rounds: 4          # MAD 轮数（第 1 轮独立，之后互看）
+# 2026-11-29：曾因时间预算考虑降到 2/2，随后决定**保持 PPT 建议值**（3 轮 / 4 轮），
+# 只靠提高并发压缩墙钟时间。参数与建议值一致，报告中无需声明偏离。
+refine_rounds: 3
+mad_agents: 3
+mad_rounds: 4
 
 # ---- 运行控制 ----
-concurrency: 8         # 冒烟实测单次约 3.3s，并发 8 → 全量约 1 小时
+# 实测并发 8 时失败率为 0；提到 16 仅影响排队，不影响结果可比性。
+concurrency: 16
 timeout_s: 180
 max_retries: 4
