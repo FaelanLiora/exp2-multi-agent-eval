@@ -96,5 +96,54 @@
     "run_id": "full-exp_v2-cot",
     "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v2-cot\\traces.jsonl",
     "elapsed_s": 764.4
+  },
+  "sc": {
+    "method": "sc",
+    "n": 500,
+    "correct": 457,
+    "acc": 0.914,
+    "by_level": {
+      "1": {
+        "n": 43,
+        "correct": 39,
+        "acc": 0.907,
+        "avg_total_tokens": 3517.1
+      },
+      "2": {
+        "n": 90,
+        "correct": 84,
+        "acc": 0.9333,
+        "avg_total_tokens": 4140.4
+      },
+      "3": {
+        "n": 105,
+        "correct": 97,
+        "acc": 0.9238,
+        "avg_total_tokens": 5712.0
+      },
+      "4": {
+        "n": 128,
+        "correct": 116,
+        "acc": 0.9062,
+        "avg_total_tokens": 7418.9
+      },
+      "5": {
+        "n": 134,
+        "correct": 121,
+        "acc": 0.903,
+        "avg_total_tokens": 11280.2
+      }
+    },
+    "avg_prompt_tokens": 566.5,
+    "avg_completion_tokens": 6603.1,
+    "avg_total_tokens": 7169.6,
+    "avg_calls": 5.0,
+    "failures": 0,
+    "empty_pred": 0,
+    "truncated": 4,
+    "calls": 2500,
+    "run_id": "full-exp_v2-sc",
+    "trace": "C:\\Users\\1\\Desktop\\人工智能实验二\\results\\runs\\full-exp_v2-sc\\traces.jsonl",
+    "elapsed_s": 4115.0
   }
 }
